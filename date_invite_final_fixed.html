@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Very Important Question 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --pink: #e8527a;
+    --pink-light: #fce8ef;
+    --pink-mid: #f4b8cb;
+    --cream: #fffaf7;
+    --text: #2d1f28;
+    --muted: #9a7d87;
+    --border: rgba(232,82,122,0.18);
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 10% 20%, rgba(255,182,210,0.22) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 90% 80%, rgba(255,220,230,0.18) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  .page.active { display: flex; }
+
+  /* ── CARD ── */
+  .card {
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 3rem 2.5rem 2.5rem;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 8px 48px rgba(232,82,122,0.1), 0 2px 12px rgba(0,0,0,0.04);
+  }
+
+  .petal { font-size: 44px; margin-bottom: 1rem; display: block; animation: sway 3s ease-in-out infinite; }
+  @keyframes sway { 0%,100%{transform:rotate(-6deg) scale(1)} 50%{transform:rotate(6deg) scale(1.08)} }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+  .sub {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+  .question {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-style: italic;
+    color: var(--pink);
+    margin-bottom: 2.5rem;
+  }
+
+  /* ── BUTTONS ── */
+  .yes-btn {
+    background: linear-gradient(135deg, #e8527a, #d63d66);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    position: absolute;
+    left: 80px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+  }
+  .yes-btn:hover { transform: translateY(-50%); box-shadow: 0 6px 24px rgba(232,82,122,0.38); }
+
+  .no-btn {
+    background: white;
+    color: var(--muted);
+    border: 1px solid rgba(154,125,135,0.3);
+    border-radius: 50px;
+    padding: 12px 22px;
+    font-size: 15px;
+    position: absolute;
+    left: 260px;
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    z-index: 5;
+  }
+
+  .btn-area {
+    position: relative;
+    width: 100%;
+    height: 120px;
+}
+
+  .escaped-msg {
+    font-size: 14px;
+    color: var(--pink);
+    margin-top: 6px;
+    display: none;
+    font-style: italic;
+  }
+
+  /* ── DAY PICKER ── */
+  .day-list { width: 100%; text-align: left; margin-bottom: 1.5rem; }
+  .day-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 18px;
+    border-radius: 14px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    margin-bottom: 8px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .day-row:not(.disabled):hover { background: var(--pink-light); border-color: var(--pink-mid); }
+  .day-row.selected { background: var(--pink-light); border-color: var(--pink); }
+  .day-row.disabled { opacity: 0.4; cursor: not-allowed; }
+  .day-name { font-weight: 500; font-size: 15px; }
+  .day-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ── TIME GRID ── */
+  .time-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 1.5rem;
+  }
+  .time-btn {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 6px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    color: var(--text);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .time-btn:not(.disabled):hover { border-color: var(--pink); background: var(--pink-light); }
+  .time-btn.selected { border-color: var(--pink); background: var(--pink-light); font-weight: 500; }
+  .time-btn.disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── FOOD GRID ── */
+  .food-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 1.5rem;
+  }
+  .food-btn {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .food-btn:hover { border-color: var(--pink); background: var(--pink-light); }
+  .food-btn.selected { border-color: var(--pink); background: var(--pink-light); }
+  .food-btn .emoji { font-size: 26px; display: block; margin-bottom: 6px; }
+  .food-btn .flabel { font-weight: 500; display: block; }
+  .food-btn .fnote { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .food-btn.full { grid-column: 1 / -1; background: var(--pink-light); border-color: var(--pink-mid); }
+
+  /* ── NEXT BTN ── */
+  .next-btn {
+    background: linear-gradient(135deg, #e8527a, #d63d66);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 40px;
+    font-size: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(232,82,122,0.32);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .next-btn:hover { transform: scale(1.05); }
+  .next-btn:disabled { background: #ddd; box-shadow: none; cursor: not-allowed; transform: none; }
+  .warn { font-size: 13px; color: var(--pink); margin-top: 10px; display: none; font-style: italic; }
+
+  /* ── FINAL PAGE ── */
+  #p5 {
+    background: linear-gradient(160deg, #fff0f5 0%, #fffaf7 50%, #f0f7ff 100%);
+  }
+  .final-card {
+    background: rgba(255,255,255,0.9);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 3rem 2.5rem;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 12px 60px rgba(232,82,122,0.12);
+  }
+  .rose-scene {
+    font-size: 72px;
+    margin-bottom: 1rem;
+    line-height: 1;
+    animation: floatup 3.5s ease-in-out infinite;
+  }
+  @keyframes floatup { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+  .final-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--pink);
+    font-weight: 600;
+    margin-bottom: 1.2rem;
+    line-height: 1.4;
+  }
+  .final-body {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.85;
+    margin-bottom: 1.5rem;
+  }
+  .final-body strong { color: var(--text); font-weight: 500; }
+  .signature {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--pink);
+  }
+
+  /* ── CONFETTI ── */
+  #confetti {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* ── FLOATING PETALS BG ── */
+  .bg-petal {
+    position: fixed;
+    font-size: 20px;
+    pointer-events: none;
+    animation: drift linear infinite;
+    z-index: 0;
+    opacity: 0.35;
+  }
+  @keyframes drift {
+    0% { transform: translateY(-60px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.35; }
+    90% { opacity: 0.25; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating bg petals -->
+<script>
+  const petalEmojis = ['🌸','🌷','✿','❀','🌺'];
+  for (let i = 0; i < 12; i++) {
+    const el = document.createElement('div');
+    el.className = 'bg-petal';
+    el.textContent = petalEmojis[i % petalEmojis.length];
+    el.style.left = (Math.random() * 100) + '%';
+    el.style.animationDuration = (8 + Math.random() * 12) + 's';
+    el.style.animationDelay = (Math.random() * 10) + 's';
+    el.style.fontSize = (14 + Math.random() * 14) + 'px';
+    document.body.appendChild(el);
+  }
+</script>
+
+<!-- PAGE 1: The Question -->
+<div id="p1" class="page active">
+  <div class="card">
+    <span class="petal">🌸</span>
+    <h1>Hey, you</h1>
+    <p class="sub">I have something very important<br>to ask you...</p>
+    <p class="question">"Will you go on a date with me?"</p>
+    <div class="btn-area" id="btnArea">
+      <button class="yes-btn" onclick="goPage('p2')">Yes, of course!! 💖</button>
+      <button class="no-btn" id="noBtn">No</button>
+    </div>
+    <p class="escaped-msg" id="escapedMsg">The "No" button has given up on you 😌</p>
+  </div>
+</div>
+
+<!-- PAGE 2: Pick a Day -->
+<div id="p2" class="page">
+  <div class="card">
+    <span class="petal">📅</span>
+    <h1>Pick a day</h1>
+    <p class="sub">Choose wisely mera bacha... I've left you a hint 😉</p>
+    <div class="day-list" id="dayList"></div>
+    <button class="next-btn" id="dayNext" disabled onclick="checkDay()">Continue →</button>
+    <p class="warn" id="dayWarn">Hmm... look more carefully 🤔 One day is clearly meant for us 💕</p>
+  </div>
+</div>
+
+<!-- PAGE 3: Pick a Time -->
+<div id="p3" class="page">
+  <div class="card">
+    <span class="petal">⏰</span>
+    <h1>What time?</h1>
+    <p class="sub">Please select the correct time meri jaan ⏰💕</p>
+    <div class="time-grid" id="timeGrid"></div>
+    <button class="next-btn" id="timeNext" disabled onclick="checkTime()">Continue →</button>
+    <p class="warn" id="timeWarn">Almost... think about it again 🌅</p>
+  </div>
+</div>
+
+<!-- PAGE 4: Pick Food -->
+<div id="p4" class="page">
+  <div class="card" style="max-width:520px">
+    <span class="petal">🍽️</span>
+    <h1>What shall we feast on?</h1>
+    <p class="sub">KIA KHAYEGA MERA BACHA 🤤</p>
+    <div class="food-grid" id="foodGrid"></div>
+    <button class="next-btn" id="foodNext" disabled onclick="goPage('p5')">Let's go!! 🎉</button>
+  </div>
+</div>
+
+<!-- PAGE 5: Final -->
+<div id="p5" class="page">
+  <canvas id="confetti"></canvas>
+  <div class="final-card">
+    <div class="rose-scene">🧍‍♂️🤍🪷</div>
+    <p class="final-headline">GLAD YOU DIDN'T SAY NO OR I WOULD'VE BEEN HEARTBROKEN 💔→💖</p>
+    <p class="final-body">
+      Here is a white rose for my rose 🤍🪷<br><br>
+      You are my favourite person in this entire world,<br>
+      and I cannot wait to spend this evening with you.<br><br>
+      <strong>Your knight in his shining armour (WagonR) will be waiting at your door at sharp 9am for ma lady. 🚗✨</strong>
+    </p>
+    <p class="signature">— Forever yours 💕</p>
+  </div>
+</div>
+
+<script>
+const days = [
+  { name: "Monday",    note: "Mondays are for staying in bed, honestly 😴",         selectable: false },
+  { name: "Tuesday",   note: "Almost hump day... still not it 🐪",                   selectable: false },
+  { name: "Wednesday", note: "Middle of the week magic ✨ This is the one 💕",       selectable: true  },
+  { name: "Thursday",  note: "So close to the weekend... but nope!",                 selectable: false },
+  { name: "Friday",    note: "Too loud and busy — we deserve better 💅",             selectable: false },
+  { name: "Saturday",  note: "Too many people everywhere 😅",                        selectable: false },
+  { name: "Sunday",    note: "Sunday is for rest and preparing your heart 🌸",       selectable: false },
+];
+
+const times = [
+  { label: "7:00 am", selectable: false },
+  { label: "8:00 am", selectable: false },
+  { label: "9:00 am", selectable: true  },
+  { label: "10:00 am", selectable: false },
+  { label: "11:00 am", selectable: false },
+  { label: "12:00 pm", selectable: false },
+];
+
+const foods = [
+  { label: "Wood-oven Pizza",   emoji: "🍕", note: "Classic ✨",              selectable: true },
+  { label: "Beef Burgers",      emoji: "🍔", note: "Big & juicy 😋",          selectable: true },
+  { label: "Tikka BBQ",         emoji: "🔥", note: "Smoky perfection",        selectable: true },
+  { label: "Chapli Kebabs",     emoji: "🥩", note: "Peshawar vibes 💯",       selectable: true },
+  { label: "Cheese Cake",       emoji: "🍰", note: "Sweet ending 🫶",         selectable: true },
+  { label: "Hazelnut Latte",    emoji: "☕", note: "The best one 😍",          selectable: true },
+  { label: "ALL OF THE ABOVE",  emoji: "🥳", note: "Obviously the right answer 👑", selectable: true, full: true },
+];
+
+let selDay = null, selTime = null;
+
+/* ── No button runs away ── */
+const noBtn = document.getElementById('noBtn');
+const btnArea = document.getElementById('btnArea');
+
+function moveNoButton() {
+  const maxX = btnArea.clientWidth - noBtn.offsetWidth;
+  const maxY = btnArea.clientHeight - noBtn.offsetHeight;
+
+  const x = Math.random() * Math.max(20, maxX);
+  const y = Math.random() * Math.max(20, maxY);
+
+  noBtn.style.left = x + 'px';
+  noBtn.style.top = y + 'px';
+}
+
+document.addEventListener('mousemove', (e) => {
+  const rect = noBtn.getBoundingClientRect();
+
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+
+  const distance = Math.hypot(
+    e.clientX - centerX,
+    e.clientY - centerY
+  );
+
+  if (distance < 30) {
+    moveNoButton();
+  }
+});
+
+/* ── Page nav ── */
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  if (id === 'p2') buildDays();
+  if (id === 'p3') buildTimes();
+  if (id === 'p4') buildFoods();
+  if (id === 'p5') celebrate();
+}
+
+/* ── Days ── */
+function buildDays() {
+  const el = document.getElementById('dayList');
+  el.innerHTML = '';
+  days.forEach((d, i) => {
+    const row = document.createElement('div');
+    row.className = 'day-row';
+    const heart = d.name === 'Wednesday' ? '🤍' : '💕';
+    row.innerHTML = `<div><div class="day-name">${d.name}</div><div class="day-note">${d.note}</div></div><span style="font-size:18px">${heart}</span>`;
+    if (true) {
+      row.onclick = () => {
+        document.querySelectorAll('.day-row').forEach(r => r.classList.remove('selected'));
+        row.classList.add('selected');
+        selDay = i;
+        document.getElementById('dayNext').disabled = false;
+        document.getElementById('dayWarn').style.display = 'none';
+      };
+    }
+    el.appendChild(row);
+  });
+}
+
+function checkDay() {
+  if (selDay === null) return;
+  if (days[selDay].name === 'Wednesday') goPage('p3');
+  else { document.getElementById('dayWarn').style.display = 'block'; }
+}
+
+/* ── Times ── */
+function buildTimes() {
+  const el = document.getElementById('timeGrid');
+  el.innerHTML = '';
+  times.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'time-btn';
+    const heart = t.label === '9:00 am' ? '🤍' : '💕';
+    btn.dataset.time = t.label;
+    btn.innerHTML = `<div>${t.label}</div><div style="font-size:14px;margin-top:4px;">${heart}</div>`;
+    if (true) {
+      btn.onclick = () => {
+        document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('timeNext').disabled = false;
+        document.getElementById('timeWarn').style.display = 'none';
+      };
+    }
+    el.appendChild(btn);
+  });
+}
+
+function checkTime() {
+  const selected = document.querySelector('.time-btn.selected');
+
+  if (!selected) return;
+
+  const chosenTime = selected.dataset.time ||
+    selected.querySelector('div')?.textContent.trim();
+
+  if (chosenTime === '9:00 am') {
+    goPage('p4');
+  } else {
+    document.getElementById('timeWarn').style.display = 'block';
+  }
+}
+
+/* ── Foods ── */
+function buildFoods() {
+  const el = document.getElementById('foodGrid');
+  el.innerHTML = '';
+  foods.forEach((f, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'food-btn' + (f.full ? ' full' : '');
+    btn.innerHTML = `<span class="emoji">${f.emoji}</span><span class="flabel">${f.label}</span><div class="fnote">${f.note}</div>`;
+    btn.onclick = () => {
+      document.querySelectorAll('.food-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('foodNext').disabled = false;
+    };
+    el.appendChild(btn);
+  });
+}
+
+/* ── Confetti ── */
+function celebrate() {
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#e8527a','#f9c6d7','#ffcfe8','#ffd6e7','#fff0f5','#f7b7cc','#ffb3c6'];
+  const pieces = Array.from({ length: 90 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height - canvas.height,
+    r: Math.random() * 7 + 3,
+    d: Math.random() * 80,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    tilt: 0, tiltAngle: 0,
+    tiltSpeed: Math.random() * 0.08 + 0.04,
+    shape: Math.random() > 0.5 ? 'circle' : 'rect',
+  }));
+  let angle = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    angle += 0.008;
+    pieces.forEach(p => {
+      p.tiltAngle += p.tiltSpeed;
+      p.y += (Math.cos(angle + p.d) + 1.2 + p.r / 2) * 1.1;
+      p.x += Math.sin(angle) * 1.2;
+      p.tilt = Math.sin(p.tiltAngle) * 14;
+      if (p.y > canvas.height) { p.x = Math.random() * canvas.width; p.y = -20; }
+      ctx.save();
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = 0.85;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.tilt * Math.PI / 180);
+      if (p.shape === 'circle') {
+        ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      }
+      ctx.restore();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+</script>
+</body>
+</html>
